@@ -1,0 +1,6 @@
+requests>=2.31
+urllib3>=2.0
+
+# Optional, only needed if your manifest includes these source_types:
+# kaggle>=1.6
+# huggingface_hub>=0.20

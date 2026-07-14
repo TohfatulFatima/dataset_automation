@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.egg-info/
+build/
+dist/
+
+# Downloaded datasets are large and reproducible from the manifest;
+# keep them out of git and let CI upload them as workflow artifacts instead.
+/data/
+*.part
