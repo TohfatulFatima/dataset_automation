@@ -6,7 +6,9 @@ venv/
 build/
 dist/
 
-# Downloaded datasets are large and reproducible from the manifest;
-# keep them out of git and let CI upload them as workflow artifacts instead.
+# Downloaded datasets live on OneDrive, not in git; the default local
+# workdir is a temp dir, but ignore one anyway in case --workdir is used.
 /data/
 *.part
+playwright-report/
+test-results/

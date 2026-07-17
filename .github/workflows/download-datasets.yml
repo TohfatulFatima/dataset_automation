@@ -1,24 +1,32 @@
-name: Download datasets
+name: Sync datasets to OneDrive
 
 on:
   schedule:
-    # 04:00 UTC every Monday. Adjust to taste; GitHub Actions cron is UTC only.
-    - cron: "0 4 * * 1"
+    # Runs daily; the script itself decides which datasets are actually due
+    # today based on each row's `frequency` and the OneDrive copy's
+    # last-modified time, so one cron covers daily/weekly/fortnightly/
+    # monthly/quarterly/biannual/annual all at once.
+    - cron: "0 5 * * *"
   workflow_dispatch:
     inputs:
       only:
-        description: "Space-separated dataset ids to download (blank = all)"
+        description: "Space-separated dataset ids to run (blank = all due today)"
         required: false
         default: ""
       tags:
         description: "Space-separated tags to filter by (blank = all)"
         required: false
         default: ""
+      force:
+        description: "Run selected datasets even if not due yet"
+        type: boolean
+        required: false
+        default: false
 
 jobs:
-  download:
+  sync:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 180
     steps:
       - uses: actions/checkout@v4
 
@@ -30,29 +38,23 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -e .
-          pip install kaggle huggingface_hub
+          pip install playwright
+          playwright install --with-deps chromium
 
-      - name: Run dataset downloader
+      - name: Run dataset sync
         env:
-          # Map manifest `api_key_env` column values to repo/org secrets here.
+          ONEDRIVE_AUTH_MODE: ${{ vars.ONEDRIVE_AUTH_MODE || 'app_only' }}
+          ONEDRIVE_TENANT_ID: ${{ secrets.ONEDRIVE_TENANT_ID }}
+          ONEDRIVE_CLIENT_ID: ${{ secrets.ONEDRIVE_CLIENT_ID }}
+          ONEDRIVE_CLIENT_SECRET: ${{ secrets.ONEDRIVE_CLIENT_SECRET }}
+          ONEDRIVE_DRIVE_USER: ${{ secrets.ONEDRIVE_DRIVE_USER }}
+          ONEDRIVE_TOKEN_CACHE: ${{ secrets.ONEDRIVE_TOKEN_CACHE }}
+          ONEDRIVE_ROOT_FOLDER: ${{ vars.ONEDRIVE_ROOT_FOLDER || 'DatasetAutomation' }}
           SOCRATA_APP_TOKEN: ${{ secrets.SOCRATA_APP_TOKEN }}
-          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
-          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
-          HF_TOKEN: ${{ secrets.HF_TOKEN }}
-          DATA_GOV_API_KEY: ${{ secrets.DATA_GOV_API_KEY }}
         run: |
           python -m dataset_automation.cli \
-            --manifest manifests/datasets.csv \
-            --output-dir data \
-            --workers 6 \
+            --manifest manifests/datasets.xlsx \
+            --workers 4 \
             ${{ github.event.inputs.only && format('--only {0}', github.event.inputs.only) || '' }} \
-            ${{ github.event.inputs.tags && format('--tags {0}', github.event.inputs.tags) || '' }}
-
-      - name: Upload downloaded datasets as workflow artifact
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: datasets-${{ github.run_id }}
-          path: data/
-          retention-days: 14
-          if-no-files-found: warn
+            ${{ github.event.inputs.tags && format('--tags {0}', github.event.inputs.tags) || '' }} \
+            ${{ github.event.inputs.force == 'true' && '--force' || '' }}

@@ -1,4 +1,0 @@
-id,name,source_type,url,output_format,output_filename,api_key_env,sha256,tags,notes
-example_ckan_dataset,US Census Population Estimates,ckan,https://catalog.data.gov/api/3/action/package_show?id=population-estimates,csv,census_population_estimates.csv,,,"government,census","CKAN package id from a data.gov style portal; handler resolves the first matching resource URL"
-example_socrata_dataset,NYC 311 Service Requests (sample),socrata,https://data.cityofnewyork.us/resource/erm2-nwe9.json?$limit=5000,json,nyc_311_requests.json,SOCRATA_APP_TOKEN,,"government,nyc","Socrata API endpoint; app token optional but raises rate limits"
-example_direct_file,World Bank GDP CSV,direct,https://api.worldbank.org/v2/en/indicator/NY.GDP.MKTP.CD?downloadformat=csv,zip,worldbank_gdp.zip,,,"government,economics","Plain HTTP(S) file download, no auth"

@@ -1,6 +1,8 @@
 requests>=2.31
 urllib3>=2.0
+pandas>=2.0
+openpyxl>=3.1
+msal>=1.28
 
-# Optional, only needed if your manifest includes these source_types:
-# kaggle>=1.6
-# huggingface_hub>=0.20
+# Required if your manifest includes source_type=browser rows:
+playwright>=1.44

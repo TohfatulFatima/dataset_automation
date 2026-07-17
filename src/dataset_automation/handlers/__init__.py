@@ -12,7 +12,7 @@ from __future__ import annotations
 
 from typing import Callable
 
-from dataset_automation.handlers import ckan, direct, huggingface, kaggle, socrata
+from dataset_automation.handlers import browser, ckan, direct, socrata
 
 HandlerFn = Callable[..., "Path"]  # noqa: F821 - Path imported lazily by handlers
 
@@ -20,8 +20,7 @@ _REGISTRY: dict[str, HandlerFn] = {
     "direct": direct.fetch,
     "ckan": ckan.fetch,
     "socrata": socrata.fetch,
-    "kaggle": kaggle.fetch,
-    "huggingface": huggingface.fetch,
+    "browser": browser.fetch,
 }
 
 
